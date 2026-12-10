@@ -6,6 +6,8 @@ A Conn3x circuit for the network side of a Proxmox VE node: Linux bridges, VLAN-
 
 It works through the Proxmox API with the [bpg/proxmox](https://registry.opentofu.org/providers/bpg/proxmox) provider, and pairs with [circuit-proxmox](https://github.com/conn3xorg/circuit-proxmox), which installs Proxmox VE on Debian 13 in the first place.
 
+**Experimental.** Tested on Proxmox VE 9.2.26, virtual, not hardware, through a community OpenTofu provider. See [Tested on](#tested-on), and try it on a lab device first.
+
 ## Usage
 
 ```hcl
@@ -29,7 +31,7 @@ provider "proxmox" {
 }
 
 module "network" {
-  source = "github.com/conn3xorg/circuit-proxmox-network?ref=v0.1.0"
+  source = "github.com/conn3xorg/circuit-proxmox-network?ref=v0.1.1"
 
   node_name = "pve1"
 
