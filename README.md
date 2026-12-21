@@ -79,6 +79,14 @@ On most nodes `vmbr0` carries the address you reach the node on. Every change he
 
 It doesn't do bonds, the node's firewall, DHCP or IPAM beyond Proxmox's built-in defaults, EVPN or VXLAN zones, or clusters. bpg/proxmox has resources for most of those, and they sit fine next to this circuit.
 
+## Upgrading
+
+Change the `ref` in the module source to the new release, then run `conn3x init -upgrade` and `conn3x apply`. The provider is pinned exactly, so a new bpg/proxmox release reaches you only through a new circuit release; read its changelog before applying, since SDN changes are applied to the node at once.
+
+## Removing
+
+Delete the module block from your configuration and run `conn3x apply`. Conn3x then destroys what the circuit manages: the bridges, VLAN interfaces, zones, VNets and their subnets it created. That can cut a node off if one of them carries your own access, so check first and keep a console or IPMI at hand. Nothing else on the node is touched.
+
 ## Inputs
 
 | Name | Type | Default | Description |
@@ -109,7 +117,9 @@ The resource that applies SDN is marked experimental in the provider's docs. The
 
 ## Tested on
 
-Proxmox VE 9.2.26 (`pve-manager/9.2.26`, kernel 7.0.14-28-pve) on Debian 13, virtual, not hardware. CI boots a Debian 13 cloud image under KVM on a hosted Ubuntu 24.04 runner, turns it into a node with [circuit-proxmox](https://github.com/conn3xorg/circuit-proxmox) v0.1.1, makes an API token on it, and applies [examples/local](examples/local): a VLAN-aware bridge on the VM's second NIC, which goes nowhere (so the VM's own uplink is never touched), a VLAN 20 interface on it, a simple zone with a routed subnet and a vlan zone on the bridge.
+Proxmox VE 9.2.26 (`pve-manager/9.2.26`, kernel 7.0.14-28-pve) on Debian 13, virtual, not hardware.
+
+CI boots a Debian 13 cloud image under KVM on a hosted Ubuntu 24.04 runner, turns it into a node with [circuit-proxmox](https://github.com/conn3xorg/circuit-proxmox) v0.1.1, makes an API token on it, and applies [examples/local](examples/local). That example is a VLAN-aware bridge on the VM's second NIC, which goes nowhere (so the VM's own uplink is never touched), a VLAN 20 interface on it, a simple zone with a routed subnet and a vlan zone on the bridge.
 
 The example is applied first with the provider's previous release, 0.119.0, then with the pinned 0.120.0, and the plan after that has no changes. Then network namespaces on the node stand in for guests, plugged in the way a guest's NIC is:
 
